@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "/bin/zsh",
+      "args": [
+        "-c",
+        "export PATH=\"/Users/christopherlarios/.nvm/versions/node/v22.12.0/bin:$PATH\" && npx -y shadcn@latest mcp"
+      ]
+    },
+    "next-devtools": {
+      "command": "/bin/zsh",
+      "args": [
+        "-c",
+        "export PATH=\"/Users/christopherlarios/.nvm/versions/node/v22.12.0/bin:$PATH\" && npx -y next-devtools-mcp@latest mcp"
+      ]
+    }
+  }
+}
