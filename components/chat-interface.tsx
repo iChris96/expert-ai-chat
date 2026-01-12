@@ -1,84 +1,52 @@
 "use client";
 
-// import { useChat } from "@ai-sdk/react";
+import { UIMessage, useChat } from "@ai-sdk/react";
 import { Expert } from "@/lib/experts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, User } from "lucide-react";
+import { Send } from "lucide-react";
 import React from "react";
-    
+import MessageList from "./message-list";
+import { useUserContextStore } from "@/lib/store/user-context-store";
+import { AVAILABLE_MODELS } from "@/lib/models";
+
 interface ChatInterfaceProps {
   expert: Expert;
 }
 
 export function ChatInterface({ expert }: ChatInterfaceProps) {
+  const [input, setInput] = React.useState<string>("");
+  const getUserContext = useUserContextStore((state) => state.getUserContext);
+  const getSelectedModel = useUserContextStore(
+    (state) => state.getSelectedModel
+  );
+  const selectedModel = useUserContextStore((state) => state.selectedModel);
+  const selectedModelDisplayName =
+    AVAILABLE_MODELS[selectedModel]?.displayName || selectedModel;
 
-const [input, setInput] = React.useState<string>("");
-const [messages, setMessages] = React.useState<{id: string, role: string, content: string}[]>([
-    {id: "user", role: "user", content: "Hola, ¿en qué puedo ayudarte?"},
-    {id: "expert", role: "assistant", content: "Hola, ¿en qué puedo ayudarte?"},
-]);
-const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  const { messages, sendMessage, status } = useChat();
+  const isWaitingForResponse = status === "submitted";
+  const isStreaming = status === "streaming";
+  const isLoading = isWaitingForResponse || isStreaming;
 
-const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
-};
+  };
 
-const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-};
-
-
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const userContext = getUserContext();
+    const model = getSelectedModel();
+    sendMessage(
+      { role: "user", parts: [{ type: "text", text: input }] },
+      { body: { expertId: expert.id, userContext, model } }
+    );
+    setInput("");
+  };
 
   return (
-    <div className="flex flex-col h-full bg-background">
-
-      {/* messages area */}
-      <ScrollArea className="flex-1 p-4">
-        <div className="flex flex-col gap-4 max-w-3xl mx-auto">
-          {/* welcome message (hardcoded visually) */}
-          {messages.length === 0 && (
-            <div className="text-center text-muted-foreground mt-10">
-              <p>Start talking with {expert.name}...</p>
-            </div>
-          )}
-
-          {messages.map((m) => (
-            <div
-              key={m.id}
-              className={`flex gap-3 ${
-                m.role === "user" ? "flex-row-reverse" : "flex-row"
-              }`}
-            >
-              {/* avatar */}
-              <span className="h-8 w-8">
-                {m.role === "user" ? (
-                 <User className="h-4 w-4" />
-                ) : (
-                  <span className="bg-primary/10 text-xl">{expert.avatar}</span>
-                )}
-              </span>
-
-              {/* message bubble */}
-              <div
-                className={`rounded-lg p-3 text-sm max-w-[80%] ${
-                  m.role === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-foreground"
-                }`}
-              >
-                {m.content}
-              </div>
-            </div>
-          ))}
-          
-          {/* invisible element for the scroll */}
-          <div />
-        </div>
-      </ScrollArea>
-
-      {/* input area */}
+    <div className="flex flex-col h-full bg-emerald-50 dark:bg-emerald-950">
+      <MessageList messages={messages} expert={expert} />
       <div className="p-4 border-t bg-background">
         <form
           onSubmit={handleSubmit}
@@ -87,14 +55,21 @@ const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
           <Input
             value={input}
             onChange={handleInputChange}
-            placeholder={`Pregúntale a ${expert.name}...`}
+            placeholder={`Type your message here...`}
             className="flex-1"
             disabled={isLoading}
           />
-          <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+          <Button
+            type="submit"
+            size="icon"
+            disabled={isLoading || !input.trim()}
+          >
             <Send className="h-4 w-4" />
           </Button>
         </form>
+        <p className="text-xs text-muted-foreground text-center mt-2 max-w-3xl mx-auto">
+          Using: {selectedModelDisplayName}
+        </p>
       </div>
     </div>
   );

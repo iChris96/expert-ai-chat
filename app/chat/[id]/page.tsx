@@ -1,5 +1,5 @@
 import { getExpertById } from "@/lib/experts";
- import { ChatInterface } from "@/components/chat-interface";
+import { ChatInterface } from "@/components/chat-interface";
 import { notFound } from "next/navigation";
 
 interface PageProps {
@@ -15,5 +15,5 @@ export default async function ChatPage({ params }: PageProps) {
     notFound();
   }
 
-   return <ChatInterface expert={expert} />;
+  return <ChatInterface expert={expert} />;
 }

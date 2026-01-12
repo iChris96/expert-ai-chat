@@ -1,7 +1,8 @@
 # Engineering Rules for Expert AI Chat App
 
 ## Tech Stack
-- **Framework:** Next.js 15+ (App Router).
+
+- **Framework:** Next.js 16+ (App Router).
 - **Language:** TypeScript.
 - **Styling:** Tailwind CSS + Shadcn/UI (use `lucide-react` for icons).
 - **State Management:** Zustand.
@@ -9,6 +10,7 @@
 - **AI:** Vercel AI SDK (Core & React hooks).
 
 ## Coding Principles
+
 - **Directory Structure:** Strict adherence to Next.js App Router conventions (`app/page.tsx`, `app/layout.tsx`, `app/api/`).
 - **Client vs Server:** Default to Server Components. Use `"use client"` directive only when necessary (e.g., for `useState`, `useEffect`, or interactive UI).
 - **Typing:** Enforce strict TypeScript interfaces for all props and data models (e.g., `Expert`, `Message`).
@@ -16,6 +18,14 @@
 - **Comments:** Always use english words.
 
 ## Specific Implementation Guidelines
+
 - **AI Integration:** Use `streamText` from `ai` package in API routes. Use `useChat` hook from `ai/react` in frontend.
 - **Data Source:** Expert definitions are stored in `lib/experts.ts`.
 - **Routing:** Use dynamic routes for chats: `app/chat/[expertId]/page.tsx`.
+
+## Environment & Tooling
+
+- **Package Manager:** Always use `pnpm`. Never use `npm` or `yarn`.
+- **Scripts:** When asked to install a dependency, use `pnpm add <package>`.
+- **Execution:** Use `pnpm dlx` instead of `npx` for one-off commands.
+- **Strictness:** If you see a `package-lock.json` or `yarn.lock`, ignore them or ask to delete them to maintain `pnpm-lock.yaml` as the only source of truth.
